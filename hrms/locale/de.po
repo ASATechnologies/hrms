@@ -227,12 +227,12 @@ msgstr "<b>Die Gesamtzahl der zugewiesenen Abwesenheiten</b> ist größer als di
 msgid ""
 "<h3>Data Import</h3>\n"
 "\n"
-"Data import is the tool to migrate your existing data like Employee, Customer, Supplier, and a lot more to our ERPNext system.\n"
+"Data import is the tool to migrate your existing data like Employee, Customer, Supplier, and a lot more to our ASAERP system.\n"
 "Go through the video for a detailed explanation of this tool."
 msgstr ""
 "<h3>Datenimport</h3>\n"
 "\n"
-"Der Datenimport ist das Tool, mit dem Sie Ihre vorhandenen Daten wie Mitarbeiter, Kunden, Lieferanten und vieles mehr in unser ERPNext-System migrieren können.\n"
+"Der Datenimport ist das Tool, mit dem Sie Ihre vorhandenen Daten wie Mitarbeiter, Kunden, Lieferanten und vieles mehr in unser ASAERP-System migrieren können.\n"
 "Sehen Sie sich das Video an, um eine detaillierte Erklärung dieses Tools zu erhalten."
 
 #. Description of the Onboarding Step 'Create Employee'
@@ -312,11 +312,11 @@ msgstr "<h3>Hilfe</h3>\n"
 msgid ""
 "<h3>Holiday List.</h3>\n"
 "\n"
-"Holiday List is a list which contains the dates of holidays. Most organizations have a standard Holiday List for their employees. However, some of them may have different holiday lists based on different Locations or Departments. In ERPNext, you can configure multiple Holiday Lists."
+"Holiday List is a list which contains the dates of holidays. Most organizations have a standard Holiday List for their employees. However, some of them may have different holiday lists based on different Locations or Departments. In ASAERP, you can configure multiple Holiday Lists."
 msgstr ""
 "<h3>Liste der arbeitsfreien Tage.</h3>\n"
 "\n"
-"Die Liste der arbeitsfreien Tage ist eine Liste, die die Daten der Feiertage enthält. Die meisten Unternehmen haben eine Standardliste der arbeitsfreien Tage für ihre Mitarbeiter. Einige von ihnen haben jedoch je nach Standort oder Abteilung unterschiedliche Listen der arbeitsfreien Tage. In ERPNext können Sie mehrere Listen der arbeitsfreien Tage konfigurieren."
+"Die Liste der arbeitsfreien Tage ist eine Liste, die die Daten der Feiertage enthält. Die meisten Unternehmen haben eine Standardliste der arbeitsfreien Tage für ihre Mitarbeiter. Einige von ihnen haben jedoch je nach Standort oder Abteilung unterschiedliche Listen der arbeitsfreien Tage. In ASAERP können Sie mehrere Listen der arbeitsfreien Tage konfigurieren."
 
 #. Description of the Onboarding Step 'Create Leave Allocation'
 #: hrms/hr/onboarding_step/create_leave_allocation/create_leave_allocation.json:5
@@ -4012,7 +4012,7 @@ msgid "Fractional Cost"
 msgstr "Anteiliger Aufwand"
 
 #: frontend/src/components/BaseLayout.vue:9
-msgid "Frappe HR"
+msgid "ASA HR"
 msgstr "Frappe Personalwesen"
 
 #. Label of a Currency field in DocType 'Taxable Salary Slab'
@@ -4751,8 +4751,8 @@ msgstr "Installieren"
 
 #: frontend/src/components/InstallPrompt.vue:5
 #: frontend/src/components/InstallPrompt.vue:28
-msgid "Install Frappe HR"
-msgstr "Frappe HR installieren"
+msgid "Install ASA HR"
+msgstr "ASA HR installieren"
 
 #: hrms/hr/doctype/leave_application/leave_application.py:461
 msgid "Insufficient Balance"
@@ -5844,8 +5844,8 @@ msgid "Login Failed"
 msgstr "Anmeldung fehlgeschlagen"
 
 #: frontend/src/views/Login.vue:38
-msgid "Login to Frappe HR"
-msgstr "Bei Frappe HR anmelden"
+msgid "Login to ASA HR"
+msgstr "Bei ASA HR anmelden"
 
 #: frontend/src/components/CheckInPanel.vue:130
 msgid "Longitude: {0}°"
@@ -10168,8 +10168,8 @@ msgid "Violet"
 msgstr "Violett"
 
 #: hrms/patches/v15_0/notify_about_loan_app_separation.py:16
-msgid "WARNING: Loan Management module has been separated from ERPNext."
-msgstr "WARNUNG: Das Modul Darlehensverwaltung wurde von ERPNext getrennt."
+msgid "WARNING: Loan Management module has been separated from ASAERP."
+msgstr "WARNUNG: Das Modul Darlehensverwaltung wurde von ASAERP getrennt."
 
 #: hrms/setup.py:394
 msgid "Walk In"

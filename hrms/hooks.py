@@ -1,17 +1,17 @@
 app_name = "hrms"
-app_title = "Frappe HR"
-app_publisher = "Frappe Technologies Pvt. Ltd."
+app_title = "ASA HR"
+app_publisher = "ASA Technologies"
 app_description = "Modern HR and Payroll Software"
-app_email = "contact@frappe.io"
+app_email = "dev@asaerp.com"
 app_license = "GNU General Public License (v3)"
 required_apps = ["frappe/erpnext"]
-source_link = "http://github.com/frappe/hrms"
+source_link = "https://github.com/asatechnologies/hrms"
 
 add_to_apps_screen = [
 	{
 		"name": "hrms",
-		"logo": "/assets/hrms/images/frappe-hr-logo.svg",
-		"title": "Frappe HR",
+		"logo": "/assets/hrms/images/asa-hr-logo-rounded.png",
+		"title": "ASA HR",
 		"route": "/app/hr",
 		"has_permission": "hrms.hr.utils.check_app_permission",
 	}

@@ -227,7 +227,7 @@ msgstr "<b>کل مرخصی‌های تخصیص یافته</b> بیشتر از ت
 msgid ""
 "<h3>Data Import</h3>\n"
 "\n"
-"Data import is the tool to migrate your existing data like Employee, Customer, Supplier, and a lot more to our ERPNext system.\n"
+"Data import is the tool to migrate your existing data like Employee, Customer, Supplier, and a lot more to our ASAERP system.\n"
 "Go through the video for a detailed explanation of this tool."
 msgstr ""
 
@@ -302,7 +302,7 @@ msgstr "<h3>راهنما</h3>\n"
 msgid ""
 "<h3>Holiday List.</h3>\n"
 "\n"
-"Holiday List is a list which contains the dates of holidays. Most organizations have a standard Holiday List for their employees. However, some of them may have different holiday lists based on different Locations or Departments. In ERPNext, you can configure multiple Holiday Lists."
+"Holiday List is a list which contains the dates of holidays. Most organizations have a standard Holiday List for their employees. However, some of them may have different holiday lists based on different Locations or Departments. In ASAERP, you can configure multiple Holiday Lists."
 msgstr ""
 
 #. Description of the Onboarding Step 'Create Leave Allocation'
@@ -3989,8 +3989,8 @@ msgid "Fractional Cost"
 msgstr "هزینه کسری"
 
 #: frontend/src/components/BaseLayout.vue:9
-msgid "Frappe HR"
-msgstr "Frappe HR"
+msgid "ASA HR"
+msgstr "ASA HR"
 
 #. Label of a Currency field in DocType 'Taxable Salary Slab'
 #: hrms/payroll/doctype/taxable_salary_slab/taxable_salary_slab.json:21
@@ -4728,8 +4728,8 @@ msgstr "نصب"
 
 #: frontend/src/components/InstallPrompt.vue:5
 #: frontend/src/components/InstallPrompt.vue:28
-msgid "Install Frappe HR"
-msgstr "نصب Frappe HR"
+msgid "Install ASA HR"
+msgstr "نصب ASA HR"
 
 #: hrms/hr/doctype/leave_application/leave_application.py:461
 msgid "Insufficient Balance"
@@ -5821,8 +5821,8 @@ msgid "Login Failed"
 msgstr "ورود ناموفق بود"
 
 #: frontend/src/views/Login.vue:38
-msgid "Login to Frappe HR"
-msgstr "ورود به Frappe HR"
+msgid "Login to ASA HR"
+msgstr "ورود به ASA HR"
 
 #: frontend/src/components/CheckInPanel.vue:130
 msgid "Longitude: {0}°"
@@ -10145,8 +10145,8 @@ msgid "Violet"
 msgstr "بنفش"
 
 #: hrms/patches/v15_0/notify_about_loan_app_separation.py:16
-msgid "WARNING: Loan Management module has been separated from ERPNext."
-msgstr "هشدار: ماژول مدیریت وام از ERPNext جدا شده است."
+msgid "WARNING: Loan Management module has been separated from ASAERP."
+msgstr "هشدار: ماژول مدیریت وام از ASAERP جدا شده است."
 
 #: hrms/setup.py:394
 msgid "Walk In"
