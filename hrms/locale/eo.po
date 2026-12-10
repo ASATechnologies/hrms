@@ -4220,7 +4220,7 @@ msgid "Fractional Cost"
 msgstr "crwdns107314:0crwdne107314:0"
 
 #: frontend/src/components/BaseLayout.vue:9
-msgid "Frappe HR"
+msgid "ASA HR"
 msgstr "crwdns151228:0crwdne151228:0"
 
 #. Label of the from_amount (Currency) field in DocType 'Taxable Salary Slab'
@@ -5016,7 +5016,7 @@ msgstr "crwdns151242:0crwdne151242:0"
 
 #: frontend/src/components/InstallPrompt.vue:5
 #: frontend/src/components/InstallPrompt.vue:28
-msgid "Install Frappe HR"
+msgid "Install ASA HR"
 msgstr "crwdns151244:0crwdne151244:0"
 
 #: hrms/hr/doctype/leave_application/leave_application.py:435
@@ -6160,7 +6160,7 @@ msgid "Login Failed"
 msgstr "crwdns151260:0crwdne151260:0"
 
 #: frontend/src/views/Login.vue:8
-msgid "Login to Frappe HR"
+msgid "Login to ASA HR"
 msgstr "crwdns151262:0crwdne151262:0"
 
 #: frontend/src/components/CheckInPanel.vue:132
@@ -10929,7 +10929,7 @@ msgid "Violet"
 msgstr "crwdns148564:0crwdne148564:0"
 
 #: hrms/patches/v15_0/notify_about_loan_app_separation.py:16
-msgid "WARNING: Loan Management module has been separated from ERPNext."
+msgid "WARNING: Loan Management module has been separated from ASAERP."
 msgstr "crwdns110576:0crwdne110576:0"
 
 #: hrms/hr/doctype/leave_application/leave_application.py:418

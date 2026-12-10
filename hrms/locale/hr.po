@@ -4248,7 +4248,7 @@ msgid "Fractional Cost"
 msgstr "Djelimični Trošak"
 
 #: frontend/src/components/BaseLayout.vue:9
-msgid "Frappe HR"
+msgid "ASA HR"
 msgstr "Frape HR"
 
 #. Label of the from_amount (Currency) field in DocType 'Taxable Salary Slab'
@@ -5044,8 +5044,8 @@ msgstr "Instaliraj"
 
 #: frontend/src/components/InstallPrompt.vue:5
 #: frontend/src/components/InstallPrompt.vue:28
-msgid "Install Frappe HR"
-msgstr "Instaliraj Frappe HR"
+msgid "Install ASA HR"
+msgstr "Instaliraj ASA HR"
 
 #: hrms/hr/doctype/leave_application/leave_application.py:435
 msgid "Insufficient Balance"
@@ -6188,8 +6188,8 @@ msgid "Login Failed"
 msgstr "Prijava nije uspjela"
 
 #: frontend/src/views/Login.vue:8
-msgid "Login to Frappe HR"
-msgstr "Prijavite se na Frappe HR"
+msgid "Login to ASA HR"
+msgstr "Prijavite se na ASA HR"
 
 #: frontend/src/components/CheckInPanel.vue:132
 msgid "Longitude: {0}°"
@@ -10957,7 +10957,7 @@ msgid "Violet"
 msgstr "Ljubičasta"
 
 #: hrms/patches/v15_0/notify_about_loan_app_separation.py:16
-msgid "WARNING: Loan Management module has been separated from ERPNext."
+msgid "WARNING: Loan Management module has been separated from ASAERP."
 msgstr "UPOZORENJE: Modul Upravljanja Kreditom je odvojen od Sistema."
 
 #: hrms/hr/doctype/leave_application/leave_application.py:418

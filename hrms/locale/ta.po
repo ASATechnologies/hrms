@@ -4248,8 +4248,8 @@ msgid "Fractional Cost"
 msgstr "பகுதி செலவு"
 
 #: frontend/src/components/BaseLayout.vue:9
-msgid "Frappe HR"
-msgstr "Frappe HR"
+msgid "ASA HR"
+msgstr "ASA HR"
 
 #. Label of the from_amount (Currency) field in DocType 'Taxable Salary Slab'
 #: hrms/payroll/doctype/taxable_salary_slab/taxable_salary_slab.json
@@ -5044,8 +5044,8 @@ msgstr "நிறுவு"
 
 #: frontend/src/components/InstallPrompt.vue:5
 #: frontend/src/components/InstallPrompt.vue:28
-msgid "Install Frappe HR"
-msgstr "Frappe HR ஐ நிறுவவும்"
+msgid "Install ASA HR"
+msgstr "ASA HR ஐ நிறுவவும்"
 
 #: hrms/hr/doctype/leave_application/leave_application.py:435
 msgid "Insufficient Balance"
@@ -6188,8 +6188,8 @@ msgid "Login Failed"
 msgstr "உள்நுழைவு தோல்வியுற்றது"
 
 #: frontend/src/views/Login.vue:8
-msgid "Login to Frappe HR"
-msgstr "Frappe HR-இல் உள்நுழைக"
+msgid "Login to ASA HR"
+msgstr "ASA HR-இல் உள்நுழைக"
 
 #: frontend/src/components/CheckInPanel.vue:132
 msgid "Longitude: {0}°"
@@ -10958,8 +10958,8 @@ msgid "Violet"
 msgstr "ஊதா"
 
 #: hrms/patches/v15_0/notify_about_loan_app_separation.py:16
-msgid "WARNING: Loan Management module has been separated from ERPNext."
-msgstr "எச்சரிக்கை: கடன் மேலாண்மை தொகுதி ERPNext-இலிருந்து பிரிக்கப்பட்டுள்ளது."
+msgid "WARNING: Loan Management module has been separated from ASAERP."
+msgstr "எச்சரிக்கை: கடன் மேலாண்மை தொகுதி ASAERP-இலிருந்து பிரிக்கப்பட்டுள்ளது."
 
 #: hrms/hr/doctype/leave_application/leave_application.py:418
 msgid "Warning: Insufficient leave balance for Leave Type {0} in this allocation."

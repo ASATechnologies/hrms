@@ -4248,7 +4248,7 @@ msgid "Fractional Cost"
 msgstr "Anteiliger Aufwand"
 
 #: frontend/src/components/BaseLayout.vue:9
-msgid "Frappe HR"
+msgid "ASA HR"
 msgstr "Frappe Personalwesen"
 
 #. Label of the from_amount (Currency) field in DocType 'Taxable Salary Slab'
@@ -5044,8 +5044,8 @@ msgstr "Installieren"
 
 #: frontend/src/components/InstallPrompt.vue:5
 #: frontend/src/components/InstallPrompt.vue:28
-msgid "Install Frappe HR"
-msgstr "Frappe HR installieren"
+msgid "Install ASA HR"
+msgstr "ASA HR installieren"
 
 #: hrms/hr/doctype/leave_application/leave_application.py:435
 msgid "Insufficient Balance"
@@ -6188,8 +6188,8 @@ msgid "Login Failed"
 msgstr "Anmeldung fehlgeschlagen"
 
 #: frontend/src/views/Login.vue:8
-msgid "Login to Frappe HR"
-msgstr "Bei Frappe HR anmelden"
+msgid "Login to ASA HR"
+msgstr "Bei ASA HR anmelden"
 
 #: frontend/src/components/CheckInPanel.vue:132
 msgid "Longitude: {0}°"
@@ -10958,8 +10958,8 @@ msgid "Violet"
 msgstr "Violett"
 
 #: hrms/patches/v15_0/notify_about_loan_app_separation.py:16
-msgid "WARNING: Loan Management module has been separated from ERPNext."
-msgstr "WARNUNG: Das Modul Darlehensverwaltung wurde von ERPNext getrennt."
+msgid "WARNING: Loan Management module has been separated from ASAERP."
+msgstr "WARNUNG: Das Modul Darlehensverwaltung wurde von ASAERP getrennt."
 
 #: hrms/hr/doctype/leave_application/leave_application.py:418
 msgid "Warning: Insufficient leave balance for Leave Type {0} in this allocation."
