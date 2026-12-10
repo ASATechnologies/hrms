@@ -183,6 +183,14 @@ frappe.ui.form.on("Salary Structure", {
 		frm.trigger("toggle_fields");
 	},
 
+	use_employee_variables_for_timesheet: function (frm) {
+		frm.trigger("toggle_fields");
+	},
+
+	use_single_salary_component_for_timesheet: function (frm) {
+		frm.trigger("toggle_fields");
+	},
+
 	preview_salary_slip: function (frm) {
 		frappe.call({
 			method: "hrms.payroll.doctype.salary_structure.salary_structure.get_employees",
@@ -241,11 +249,15 @@ frappe.ui.form.on("Salary Structure", {
 	},
 
 	toggle_fields: function (frm) {
-		frm.toggle_display(
-			["salary_component", "hour_rate"],
-			frm.doc.salary_slip_based_on_timesheet,
-		);
-		frm.toggle_reqd(["salary_component", "hour_rate"], frm.doc.salary_slip_based_on_timesheet);
+		const based_on_timesheet = frm.doc.salary_slip_based_on_timesheet;
+		const uses_variables = frm.doc.use_employee_variables_for_timesheet;
+		const single_component = frm.doc.use_single_salary_component_for_timesheet;
+
+		// with employee variables the hourly rate comes from each employee's variables
+		frm.toggle_display(["hour_rate"], based_on_timesheet && !uses_variables);
+		frm.toggle_reqd(["hour_rate"], based_on_timesheet && !uses_variables);
+		frm.toggle_display(["salary_component"], based_on_timesheet && single_component);
+		frm.toggle_reqd(["salary_component"], based_on_timesheet && single_component);
 		frm.toggle_reqd(["payroll_frequency"], !frm.doc.salary_slip_based_on_timesheet);
 	},
 });

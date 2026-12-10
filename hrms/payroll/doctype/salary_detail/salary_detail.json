@@ -7,6 +7,7 @@
  "field_order": [
   "salary_component",
   "abbr",
+  "amount_based_on_employee_variable",
   "column_break_3",
   "amount",
   "year_to_date",
@@ -272,11 +273,17 @@
    "in_list_view": 1,
    "label": "Accrual Component",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "amount_based_on_employee_variable",
+   "fieldtype": "Check",
+   "label": "Amount Based on Employee Variable"
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2026-04-08 18:01:31.551466",
+ "modified": "2026-12-10 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Payroll",
  "name": "Salary Detail",

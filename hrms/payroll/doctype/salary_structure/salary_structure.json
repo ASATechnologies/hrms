@@ -21,6 +21,8 @@
   "max_benefits",
   "column_break_17",
   "salary_slip_based_on_timesheet",
+  "use_employee_variables_for_timesheet",
+  "use_single_salary_component_for_timesheet",
   "payroll_frequency",
   "salary_component",
   "hour_rate",
@@ -260,13 +262,25 @@
   {
    "fieldname": "column_break_besp",
    "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "use_employee_variables_for_timesheet",
+   "fieldtype": "Check",
+   "label": "Use Employee Variables for Timesheet"
+  },
+  {
+   "default": "0",
+   "fieldname": "use_single_salary_component_for_timesheet",
+   "fieldtype": "Check",
+   "label": "Use Single Salary Component for Timesheet"
   }
  ],
  "icon": "layout-list",
  "idx": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-05 15:00:00.000000",
+ "modified": "2026-12-10 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Payroll",
  "name": "Salary Structure",

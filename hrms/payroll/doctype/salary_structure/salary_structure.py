@@ -29,6 +29,7 @@ class SalaryStructure(Document):
 		self.validate_component_based_on_tax_slab()
 		self.validate_payment_days_based_dependent_component()
 		self.validate_timesheet_component()
+		self.validate_variable_components()
 		self.validate_formula_setup()
 		validate_max_benefit_for_flexible_benefit(self.employee_benefits, self.max_benefits)
 
@@ -143,8 +144,21 @@ class SalaryStructure(Document):
 
 		return abbr
 
+	def validate_variable_components(self):
+		for component_type in ("earnings", "deductions"):
+			for component in self.get(component_type):
+				if component.amount_based_on_employee_variable:
+					if component.amount_based_on_formula:
+						frappe.throw(
+							_("Variable components cannot use formulas. Uncheck 'Amount Based on Formula'.")
+						)
+					if component.amount:
+						frappe.throw(
+							_("Variable components cannot have fixed amounts. Clear the Amount field.")
+						)
+
 	def validate_timesheet_component(self):
-		if not self.salary_slip_based_on_timesheet:
+		if not self.salary_slip_based_on_timesheet or self.use_employee_variables_for_timesheet:
 			return
 
 		for component in self.earnings:

@@ -374,11 +374,13 @@ class SalarySlip(TransactionBase):
 				from hrms.payroll.doctype.salary_structure.salary_structure import make_salary_slip
 
 				timesheet_config = self._get_ssa_doc().get_timesheet_config()
+				self._timesheet_config = timesheet_config
 				self.salary_slip_based_on_timesheet = timesheet_config.based_on_timesheet
 				if self.salary_slip_based_on_timesheet:
 					self._timesheet_component = timesheet_config.timesheet_component
 					self.set_time_sheet()
-					self.add_timesheet_earning_component(timesheet_config)
+					if not timesheet_config.use_employee_variables:
+						self.add_timesheet_earning_component(timesheet_config)
 				make_salary_slip(self.salary_structure, self)
 
 			process_loan_interest_accrual_and_demand(self)
@@ -938,6 +940,13 @@ class SalarySlip(TransactionBase):
 
 		set_gross_pay_and_base_gross_pay()
 
+		if (
+			self.salary_slip_based_on_timesheet
+			and self.salary_structure
+			and self._get_timesheet_config().use_employee_variables
+		):
+			self.calculate_timesheet_totals()
+
 		if self.salary_structure:
 			self.calculate_component_amounts("deductions")
 
@@ -1291,8 +1300,15 @@ class SalarySlip(TransactionBase):
 	def add_structure_components(self, component_type):
 		self.data, self.default_data = self.get_data_for_eval()
 
+		# Employee variable components first: their amounts go into self.data so the
+		# formula and fixed components evaluated next can reference them.
 		for struct_row in self._evaluated_components[component_type]:
-			self.add_structure_component(struct_row, component_type)
+			if struct_row.amount_based_on_employee_variable:
+				self.add_variable_component(struct_row, component_type)
+
+		for struct_row in self._evaluated_components[component_type]:
+			if not struct_row.amount_based_on_employee_variable:
+				self.add_structure_component(struct_row, component_type)
 
 	def add_structure_component(self, struct_row, component_type):
 		# the timesheet wage component is added separately (hour_rate * hours) in
@@ -1363,7 +1379,7 @@ class SalarySlip(TransactionBase):
 				# full-cycle default comes from SSA (period-independent); the slip only
 				# computes the prorated `amount` above (proration is a period concern)
 				default_amount = flt(struct_row.default_amount)
-				if not struct_row.condition_met:
+				if not struct_row.condition_met or self._has_employee_variable_components():
 					default_amount = flt(self.eval_condition_and_formula(struct_row, self.default_data))
 				self.default_data[struct_row.abbr] = default_amount
 				self.update_component_row(
@@ -1389,6 +1405,7 @@ class SalarySlip(TransactionBase):
 		# drop it instead of overwriting the real value from Employee/SSA.
 		slip_data.pop("ctc", None)
 		data.update(slip_data)
+		data.update(self.get_employee_variable_amounts())
 
 		# shallow copy to store default amounts (without payment-days proration) for tax calculation
 		default_data = data.copy()
@@ -1399,6 +1416,296 @@ class SalarySlip(TransactionBase):
 				data[d.abbr] = d.amount or 0
 
 		return data, default_data
+
+	# ---------- employee salary variables ----------
+
+	def _get_timesheet_config(self):
+		if not getattr(self, "_timesheet_config", None):
+			self._timesheet_config = self._get_ssa_doc().get_timesheet_config()
+		return self._timesheet_config
+
+	def _has_employee_variable_components(self) -> bool:
+		if not getattr(self, "_evaluated_components", None):
+			return False
+		return any(
+			row.amount_based_on_employee_variable
+			for component_type in ("earnings", "deductions")
+			for row in self._evaluated_components[component_type]
+		)
+
+	def add_variable_component(self, struct_row, component_type):
+		"""
+		Add component with employee-specific variable amount.
+		Fetches amount from Employee Salary Variables, bypasses formula evaluation.
+		"""
+		amount = self.get_employee_variable_amount(struct_row.salary_component)
+
+		if amount is None:
+			frappe.throw(
+				_("No variable amount defined for {0} for employee {1}").format(
+					struct_row.salary_component, self.employee_name
+				)
+			)
+
+		self.default_data[struct_row.abbr] = flt(amount)
+		self.data[struct_row.abbr] = flt(amount)
+
+		# statistical components only feed formulas; others get a row on the slip
+		if not struct_row.statistical_component:
+			remove_if_zero_valued = frappe.get_cached_value(
+				"Salary Component", struct_row.salary_component, "remove_if_zero_valued"
+			)
+
+			if amount or not remove_if_zero_valued:
+				self.update_component_row(
+					struct_row,
+					amount,
+					component_type,
+					data=self.data,
+					default_amount=amount,
+					remove_if_zero_valued=remove_if_zero_valued,
+				)
+
+	def get_employee_variable_amount(self, salary_component):
+		"""
+		Fetch employee-specific amount for a variable component.
+		- Fixed Amount: the amount set on the employee's variables
+		- Project Timesheet: hours from this slip's timesheets x the configured hourly rate
+
+		Two timesheet modes (Salary Structure):
+		1. Single component: aggregates ALL project+activity earnings into this component
+		2. Multiple components: one specific project+activity per component
+		"""
+		if not hasattr(self, "_employee_variable_cache"):
+			self._employee_variable_cache = {}
+
+		if salary_component in self._employee_variable_cache:
+			return self._employee_variable_cache[salary_component]
+
+		configs = frappe.db.sql(
+			"""
+			SELECT
+				component.derived_from,
+				component.amount,
+				component.project,
+				component.activity,
+				component.hourly_rate
+			FROM `tabEmployee Salary Variables Detail` component
+			INNER JOIN `tabEmployee Salary Variables` parent
+				ON component.parent = parent.name
+			WHERE parent.employee = %s
+				AND parent.salary_structure = %s
+				AND component.salary_component = %s
+			""",
+			(self.employee, self.salary_structure, salary_component),
+			as_dict=1,
+		)
+		if not configs:
+			self._employee_variable_cache[salary_component] = None
+			return None
+
+		derived_from = configs[0].derived_from
+
+		if derived_from == "Fixed Amount":
+			amount = flt(configs[0].amount)
+
+		elif derived_from == "Project Timesheet":
+			timesheet_config = self._get_timesheet_config()
+			if not timesheet_config.use_employee_variables:
+				frappe.throw(
+					_(
+						"Salary component {0} is configured for project-based calculation but 'Use Employee Variables for Timesheet' is not enabled"
+					).format(frappe.bold(salary_component))
+				)
+
+			if timesheet_config.use_single_component:
+				amount = self.calculate_aggregated_timesheet_amount(configs, salary_component)
+			else:
+				# one project+activity per component in this mode
+				if len(configs) > 1:
+					frappe.throw(
+						_(
+							"Multiple project configurations found for {0}. When not using single component mode, each salary component should map to only one project+activity combination."
+						).format(frappe.bold(salary_component))
+					)
+
+				amount = self.calculate_project_activity_amount(
+					configs[0].project, configs[0].activity, configs[0].hourly_rate, salary_component
+				)
+		else:
+			amount = None
+
+		self._employee_variable_cache[salary_component] = amount
+		return amount
+
+	def get_employee_variable_amounts(self):
+		"""
+		Fixed employee variable amounts, keyed by salary component, for the formula context.
+		"""
+		if not hasattr(self, "_employee_variable_cache"):
+			self._employee_variable_cache = {}
+
+			employee_vars = frappe.db.get_value(
+				"Employee Salary Variables", {"employee": self.employee}, "name"
+			)
+
+			if employee_vars:
+				component_vars = frappe.get_all(
+					"Employee Salary Variables Detail",
+					filters={"parent": employee_vars, "derived_from": "Fixed Amount"},
+					fields=["salary_component", "amount"],
+				)
+
+				for var in component_vars:
+					self._employee_variable_cache[var.salary_component] = flt(var.amount)
+
+		return self._employee_variable_cache
+
+	def _get_timesheet_hours(self, **filters):
+		"""Hours on this slip's timesheets, optionally for one `project` (and `activity`).
+		A filter given as None matches nothing, as SQL `= NULL` does."""
+		if not self.timesheets or any(v is None for v in filters.values()):
+			return 0.0
+
+		Timesheet = frappe.qb.DocType("Timesheet")
+		TimesheetDetail = frappe.qb.DocType("Timesheet Detail")
+		query = (
+			frappe.qb.from_(TimesheetDetail)
+			.inner_join(Timesheet)
+			.on(TimesheetDetail.parent == Timesheet.name)
+			.select(Sum(TimesheetDetail.hours))
+			.where(Timesheet.name.isin([d.time_sheet for d in self.timesheets]))
+			.where(Timesheet.employee == self.employee)
+		)
+		if "project" in filters:
+			query = query.where(TimesheetDetail.project == filters["project"])
+		if "activity" in filters:
+			query = query.where(TimesheetDetail.activity_type == filters["activity"])
+
+		result = query.run()
+		return flt(result[0][0]) if result and result[0][0] else 0.0
+
+	def calculate_project_based_amount(self, project, hourly_rate):
+		"""Earnings for one project from this slip's timesheets: hours x hourly_rate."""
+		return self._get_timesheet_hours(project=project) * flt(hourly_rate)
+
+	def calculate_project_activity_amount(self, project, activity, hourly_rate, salary_component):
+		"""
+		MULTIPLE COMPONENT MODE: earnings for one project+activity combination.
+		A combination with no hours gives 0 (the row is dropped if remove_if_zero_valued is set).
+		"""
+		return self._get_timesheet_hours(project=project, activity=activity) * flt(hourly_rate)
+
+	def get_timesheet_details_by_project_activity(self):
+		"""Hours on this slip's timesheets grouped by project and activity: {(project, activity): hours}."""
+		if not self.timesheets:
+			return {}
+
+		Timesheet = frappe.qb.DocType("Timesheet")
+		TimesheetDetail = frappe.qb.DocType("Timesheet Detail")
+		details = (
+			frappe.qb.from_(TimesheetDetail)
+			.inner_join(Timesheet)
+			.on(TimesheetDetail.parent == Timesheet.name)
+			.select(
+				TimesheetDetail.project,
+				TimesheetDetail.activity_type.as_("activity"),
+				Sum(TimesheetDetail.hours).as_("total_hours"),
+			)
+			.where(Timesheet.name.isin([d.time_sheet for d in self.timesheets]))
+			.where(Timesheet.employee == self.employee)
+			.where(TimesheetDetail.project.isnotnull())
+			.where(TimesheetDetail.activity_type.isnotnull())
+			.groupby(TimesheetDetail.project, TimesheetDetail.activity_type)
+		).run(as_dict=1)
+
+		return {(d.project, d.activity): flt(d.total_hours) for d in details}
+
+	def calculate_aggregated_timesheet_amount(self, configs, salary_component):
+		"""
+		SINGLE COMPONENT MODE: all timesheet hours across every project+activity, each at its
+		own hourly rate. Every project+activity on the timesheets must have a rate.
+		"""
+		if not self.timesheets:
+			return 0.0
+
+		rate_lookup = {(config.project, config.activity): flt(config.hourly_rate) for config in configs}
+
+		total_amount = 0.0
+		missing_configs = []
+		for (project, activity), hours in self.get_timesheet_details_by_project_activity().items():
+			rate = rate_lookup.get((project, activity))
+			if rate is None:
+				missing_configs.append(f"{project} - {activity}")
+				continue
+			total_amount += flt(hours) * flt(rate)
+
+		if missing_configs:
+			frappe.throw(
+				_(
+					"Hourly rates not defined in Employee Salary Variable for employee {0} and component {1}:<br>{2}"
+				).format(
+					frappe.bold(self.employee_name),
+					frappe.bold(salary_component),
+					"<br>".join([f"• {frappe.bold(combo)}" for combo in missing_configs]),
+				),
+				title=_("Missing Rate Configuration"),
+			)
+
+		return total_amount
+
+	def calculate_timesheet_totals(self):
+		"""
+		Employee variables mode: total hours from the timesheets, and the weighted average
+		hourly rate of the timesheet-based variable components.
+		"""
+		if not self.salary_slip_based_on_timesheet:
+			return
+
+		if not self._get_timesheet_config().use_employee_variables:
+			# standard mode is handled in add_timesheet_earning_component
+			return
+
+		total_hours = self._get_timesheet_hours()
+		total_wages = self._calculate_total_timesheet_wages()
+
+		if total_hours > 0:
+			self.total_working_hours = total_hours
+			self.hour_rate = flt(total_wages / total_hours)
+			self.base_hour_rate = flt(self.hour_rate) * flt(self.exchange_rate)
+		else:
+			self.total_working_hours = 0
+			self.hour_rate = 0
+			self.base_hour_rate = 0
+
+	def _calculate_total_timesheet_wages(self):
+		"""Wages from the timesheet-based (Project Timesheet) variable components on this slip."""
+		total_wages = 0.0
+		for earning in self.earnings:
+			if earning.get("additional_salary"):
+				continue
+			if self._is_timesheet_variable_component(earning.salary_component):
+				total_wages += flt(earning.amount)
+		return total_wages
+
+	def _is_timesheet_variable_component(self, salary_component):
+		"""True if the component is a Project Timesheet variable on this employee's variables."""
+		return bool(
+			frappe.db.sql(
+				"""
+				SELECT 1
+				FROM `tabEmployee Salary Variables Detail` component
+				INNER JOIN `tabEmployee Salary Variables` parent
+					ON component.parent = parent.name
+				WHERE parent.employee = %s
+					AND parent.salary_structure = %s
+					AND component.salary_component = %s
+					AND component.derived_from = 'Project Timesheet'
+				LIMIT 1
+				""",
+				(self.employee, self.salary_structure, salary_component),
+			)
+		)
 
 	def eval_condition_and_formula(self, struct_row, data):
 		try:
@@ -1868,6 +2175,7 @@ class SalarySlip(TransactionBase):
 				"accrual_component",
 				"is_tax_applicable",
 				"is_flexible_benefit",
+				"amount_based_on_employee_variable",
 				"variable_based_on_taxable_salary",
 				"exempted_from_income_tax",
 			):
@@ -2717,7 +3025,7 @@ def make_salary_slip_from_timesheet(source_name: str, target_doc: str | Document
 	timesheet_config = frappe.get_cached_value(
 		"Salary Structure",
 		target.salary_structure,
-		["salary_slip_based_on_timesheet", "salary_component"],
+		["salary_slip_based_on_timesheet", "salary_component", "use_employee_variables_for_timesheet"],
 		as_dict=True,
 	)
 	if not timesheet_config or not timesheet_config.salary_slip_based_on_timesheet:
@@ -2726,7 +3034,8 @@ def make_salary_slip_from_timesheet(source_name: str, target_doc: str | Document
 				"The Assigned Salary Structure {0} for the employee {1} is not configured for Salary Slip based on Timesheet."
 			).format(frappe.bold(target.salary_structure), frappe.bold(target.employee_name))
 		)
-	if not timesheet_config.salary_component:
+	# with employee variables, wages come from each employee's variable components instead
+	if not timesheet_config.salary_component and not timesheet_config.use_employee_variables_for_timesheet:
 		frappe.throw(
 			_(
 				"The Assigned Salary Structure {0} for the employee {1} does not have a Salary Component configured for Salary Slip based on Timesheet."

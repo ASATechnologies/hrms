@@ -265,7 +265,13 @@ class SalaryStructureAssignment(Document):
 			frappe.get_cached_value(
 				"Salary Structure",
 				self.salary_structure,
-				["salary_slip_based_on_timesheet", "hour_rate", "salary_component"],
+				[
+					"salary_slip_based_on_timesheet",
+					"hour_rate",
+					"salary_component",
+					"use_employee_variables_for_timesheet",
+					"use_single_salary_component_for_timesheet",
+				],
 				as_dict=True,
 			)
 			or frappe._dict()
@@ -274,6 +280,8 @@ class SalaryStructureAssignment(Document):
 			based_on_timesheet=cint(ss.salary_slip_based_on_timesheet),
 			hour_rate=flt(ss.hour_rate),
 			timesheet_component=ss.salary_component,
+			use_employee_variables=cint(ss.use_employee_variables_for_timesheet),
+			use_single_component=cint(ss.use_single_salary_component_for_timesheet),
 		)
 
 	def calculate_ctc_and_gross(self) -> None:
@@ -497,6 +505,10 @@ class SalaryStructureAssignment(Document):
 			)
 			for field in SALARY_COMPONENT_FLAGS:
 				evaluated_component_row[field] = struct_row.get(field)
+			# a structure-row setting (Salary Detail only), so not one of the component flags
+			evaluated_component_row.amount_based_on_employee_variable = cint(
+				struct_row.get("amount_based_on_employee_variable")
+			)
 			evaluated_components.append(evaluated_component_row)
 
 		return evaluated_components
