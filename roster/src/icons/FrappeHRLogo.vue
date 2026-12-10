@@ -1,3 +1,7 @@
 <template>
-	<img src="/assets/hrms/images/asa-hr-logo-rounded.png" alt="ASA HR" />
+	<img :src="logo" alt="ASA HR" />
 </template>
+
+<script setup>
+import logo from "./asa-hr-logo.png"
+</script>
