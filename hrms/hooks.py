@@ -12,7 +12,7 @@ app_home = "/desk/hr-setup"
 add_to_apps_screen = [
 	{
 		"name": "hrms",
-		"logo": "/assets/hrms/images/asa-hr-logo-rounded.png",
+		"logo": "/assets/hrms/images/asa-hr-app-icon.png",
 		"title": "ASA HR",
 		"route": app_home,
 		"setup_wizard_text": "Let's build a workplace your team will love.",
