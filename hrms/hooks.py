@@ -10,7 +10,7 @@ source_link = "https://github.com/asatechnologies/hrms"
 add_to_apps_screen = [
 	{
 		"name": "hrms",
-		"logo": "/assets/hrms/images/asa-hr-logo-rounded.png",
+		"logo": "/assets/hrms/images/asa-hr-app-icon.png",
 		"title": "ASA HR",
 		"route": "/app/hr",
 		"has_permission": "hrms.hr.utils.check_app_permission",
